@@ -1,0 +1,6 @@
+@Library_Shared_HostAddress = http://localhost:5022
+
+GET {{Library_Shared_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
