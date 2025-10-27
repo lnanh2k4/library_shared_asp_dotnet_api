@@ -2,15 +2,11 @@
 using Library_Shared.Base.Services;
 using Library_Shared.Base.Utils;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Routing.Controllers;
-using System.Collections.Generic;
-using System.Linq;
 
-namespace Khmua.Controllers
+namespace Library_Shared.Base.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -24,8 +20,6 @@ namespace Khmua.Controllers
         protected readonly IDeletableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> _deleteSerivce;
         protected readonly IUpdatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> _updateService;
         protected readonly IRetrievableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> _readService;
-
-
         public BaseController(ICreatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> createService, IDeletableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> deleteSerivce, IUpdatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> updateService, IRetrievableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> readService)
         {
             _createService = createService;
@@ -34,11 +28,10 @@ namespace Khmua.Controllers
             _readService = readService;
         }
 
-        [Authorize]
         [HttpPost]
         public virtual async Task<ActionResult<ApiResponse<ResponseEntityDto>>> Post([FromBody] CreateEntityDto dto)
         {
-            if(_createService == null)
+            if (_createService == null)
             {
                 return Ok(ApiResponse<IQueryable<ResponseEntityDto>>.FailResponse("This api is not supported"));
             }
@@ -49,13 +42,14 @@ namespace Khmua.Controllers
     ApiResponse<ResponseEntityDto>.SuccessResponse(result));
 
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 var Errors = new List<string>();
                 Errors.Add(ex.Message);
                 return Ok(ApiResponse<object>.FailResponse("Cannot create entity", Errors));
             }
         }
-        [Authorize]
+
         [HttpPut("{id}")]
         public virtual async Task<ActionResult<ApiResponse<ResponseEntityDto>>> Put([FromRoute] KeyType id, [FromBody] UpdateEntityDto dto)
         {
@@ -68,13 +62,14 @@ namespace Khmua.Controllers
                 var result = await _updateService.UpdateAsync(id, dto);
                 return Ok(ApiResponse<ResponseEntityDto>.SuccessResponse(result));
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 var Errors = new List<string>();
                 Errors.Add(ex.Message);
                 return Ok(ApiResponse<object>.FailResponse("Cannot update entity", Errors));
             }
         }
-        [Authorize]
+
         [HttpDelete("{id}")]
         public virtual async Task<ActionResult<ApiResponse<bool>>> Delete([FromRoute] KeyType id)
         {
@@ -87,7 +82,8 @@ namespace Khmua.Controllers
                 var result = await _deleteSerivce.DeleteAsync(id);
                 return Ok(ApiResponse<bool>.SuccessResponse(result));
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 var Errors = new List<string>();
                 Errors.Add(ex.Message);
                 return Ok(ApiResponse<object>.FailResponse("Cannot delete entity", Errors));
