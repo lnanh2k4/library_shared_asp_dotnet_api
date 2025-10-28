@@ -1,3 +1,5 @@
+using Library_Shared.Base.Repositories;
+
 namespace Library_Shared
 {
     public class Program
@@ -7,7 +9,7 @@ namespace Library_Shared
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-
+            builder.Services.AddScoped(typeof(IBaseRepository<,,>), typeof(BaseRepository<,,>));
             builder.Services.AddControllers();
 
             var app = builder.Build();

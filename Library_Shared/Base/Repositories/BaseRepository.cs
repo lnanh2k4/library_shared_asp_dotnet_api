@@ -4,7 +4,7 @@ using System;
 
 namespace Library_Shared.Base.Repositories
 {
-    public class BaseRepository<T, KeyType, AppDbContext> : IBaseRepository<T, KeyType>
+    public class BaseRepository<T, KeyType, AppDbContext> : IBaseRepository<T, KeyType, AppDbContext>
           where T : BaseEntity<KeyType>
           where AppDbContext : DbContext
     {
@@ -30,7 +30,7 @@ namespace Library_Shared.Base.Repositories
             }
         }
 
-        async Task IBaseRepository<T, KeyType>.AddAsync(T entity)
+        async Task IBaseRepository<T, KeyType, AppDbContext>.AddAsync(T entity)
         {
             try
             {
@@ -46,7 +46,7 @@ namespace Library_Shared.Base.Repositories
             }
         }
 
-        async Task IBaseRepository<T, KeyType>.DeleteAsync(KeyType id)
+        async Task IBaseRepository<T, KeyType, AppDbContext>.DeleteAsync(KeyType id)
         {
             try
             {
@@ -69,13 +69,13 @@ namespace Library_Shared.Base.Repositories
             }
         }
 
-        IQueryable<T> IBaseRepository<T, KeyType>.GetAll()
+        IQueryable<T> IBaseRepository<T, KeyType, AppDbContext>.GetAll()
         {
             _logger.LogDebug("Fetching all entities of type {EntityName}", typeof(T).Name);
             return _context.Set<T>().AsNoTracking();
         }
 
-        async Task<T?> IBaseRepository<T, KeyType>.GetByIdAsync(KeyType id)
+        async Task<T?> IBaseRepository<T, KeyType, AppDbContext>.GetByIdAsync(KeyType id)
         {
             try
             {
@@ -95,7 +95,7 @@ namespace Library_Shared.Base.Repositories
             }
         }
 
-        async Task IBaseRepository<T, KeyType>.UpdateAsync(T entity)
+        async Task IBaseRepository<T, KeyType, AppDbContext>.UpdateAsync(T entity)
         {
             try
             {

@@ -1,8 +1,11 @@
 ﻿using Library_Shared.Base.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Library_Shared.Base.Repositories
 {
-    public interface IBaseRepository<T,KeyType> where T : BaseEntity<KeyType>
+    public interface IBaseRepository<T, KeyType, AppDbContext> 
+          where T : BaseEntity<KeyType>
+          where AppDbContext : DbContext
     {
         Task<T?> GetByIdAsync(KeyType id);
         IQueryable<T> GetAll();

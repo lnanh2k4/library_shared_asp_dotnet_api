@@ -2,10 +2,12 @@
 using AutoMapper.QueryableExtensions;
 using Library_Shared.Base.Models;
 using Library_Shared.Base.Repositories;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 
 namespace Library_Shared.Base.Services
 {
-    public class BaseService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType> :
+    public class BaseService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType, AppDbContext> :
           ICreatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType>,
         IUpdatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType>,
         IDeletableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType>,
@@ -14,17 +16,18 @@ namespace Library_Shared.Base.Services
          where CreateEntityDto : class
          where UpdateEntityDto : class
          where Entity : BaseEntity<KeyType>
+        where AppDbContext: DbContext
     {
-        protected readonly IBaseRepository<Entity, KeyType> _baseRepository;
+        protected readonly IBaseRepository<Entity, KeyType, AppDbContext> _baseRepository;
         protected readonly IMapper _mapper;
 
-        public BaseService(IBaseRepository<Entity, KeyType> baseRepository, IMapper mapper)
+        public BaseService(IBaseRepository<Entity, KeyType, AppDbContext> baseRepository, IMapper mapper)
         {
             _baseRepository = baseRepository;
             _mapper = mapper;
         }
 
-        async Task<ResponseEntityDto> ICreatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType>.CreateAsync(CreateEntityDto createEntityDto)
+       async Task<ResponseEntityDto> ICreatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType>.CreateAsync(CreateEntityDto createEntityDto)
         {
             var entity = _mapper.Map<Entity>(createEntityDto);
             if (entity == null)
@@ -33,6 +36,7 @@ namespace Library_Shared.Base.Services
             }
             try
             {
+                await ValidateBeforeCreateAsync(createEntityDto, entity);
                 entity = await ModifyEntityBeforeCreateAsync(entity);
                 await _baseRepository.AddAsync(entity);
                 return _mapper.Map<ResponseEntityDto>(await _baseRepository.GetByIdAsync(entity.Id!));
@@ -41,6 +45,11 @@ namespace Library_Shared.Base.Services
             {
                 throw new InvalidOperationException(ex.Message);
             }
+        }
+
+        protected virtual Task ValidateBeforeCreateAsync(CreateEntityDto createDto, Entity entity)
+        {
+            return Task.CompletedTask;
         }
 
         protected virtual Task<Entity> ModifyEntityBeforeCreateAsync(Entity entity)
@@ -57,6 +66,7 @@ namespace Library_Shared.Base.Services
         {
             try
             {
+                await ValidateBeforeDeleteAsync(id);
                 await _baseRepository.DeleteAsync(id);
             }
             catch (Exception e)
@@ -64,6 +74,11 @@ namespace Library_Shared.Base.Services
                 throw new Exception(e.Message);
             }
             return true;
+        }
+
+        protected virtual Task ValidateBeforeDeleteAsync(KeyType? id)
+        {
+           return Task.CompletedTask;
         }
 
         async Task<ResponseEntityDto>? IUpdatableService<ResponseEntityDto, CreateEntityDto, UpdateEntityDto, Entity, KeyType>.UpdateAsync(KeyType id, UpdateEntityDto updateEntityDto)
@@ -75,6 +90,7 @@ namespace Library_Shared.Base.Services
             }
             try
             {
+                await ValidateBeforeUpdateAsync(updateEntityDto, entity);
                 _mapper.Map(updateEntityDto, entity);
                 entity = await ModifyEntityBeforeUpdateAsync(entity);
                 await _baseRepository.UpdateAsync(entity);
@@ -86,8 +102,14 @@ namespace Library_Shared.Base.Services
             }
         }
 
+        protected virtual Task ValidateBeforeUpdateAsync(UpdateEntityDto updateEntityDto, Entity entity)
+        {
+            return Task.CompletedTask;
+        }
+
         public async Task<ResponseEntityDto>? GetByIdAsync(KeyType id)
         {
+            
             var entity = await _baseRepository.GetByIdAsync(id);
             if (entity == null)
             {
