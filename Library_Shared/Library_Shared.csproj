@@ -10,7 +10,7 @@
 
 		<Authors>Anh Le-Nhut</Authors>
 		<PackageId>Library.Shared</PackageId>
-		<Version>1.0.3</Version>
+		<Version>1.0.4</Version>
 		<Description>Base Repository, Base Service, Base Controller for Library Microservices</Description>
 	</PropertyGroup>
 
@@ -19,11 +19,11 @@
 		<FrameworkReference Include="Microsoft.AspNetCore.App" />
 
 		<!-- EF Core and logging -->
-		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.10" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.10" />
+		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.21" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.21" />
 
 		<!-- OData -->
-		<PackageReference Include="Microsoft.AspNetCore.OData" Version="9.1.0" />
+		<PackageReference Include="Microsoft.AspNetCore.OData" Version="8.3.1" />
 
 		<!-- Optional utilities -->
 		<PackageReference Include="AutoMapper" Version="15.1.0" />

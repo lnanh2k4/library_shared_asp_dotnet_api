@@ -91,7 +91,7 @@ namespace Library_Shared.Base.Controllers
         }
 
         [HttpGet("{key}")]
-        public async Task<ActionResult<ApiResponse<ResponseEntityDto?>>> Get([FromRoute] KeyType key)
+        public virtual async Task<ActionResult<ApiResponse<ResponseEntityDto?>>> Get([FromRoute] KeyType key)
         {
             if (_readService == null)
             {
@@ -129,7 +129,7 @@ namespace Library_Shared.Base.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResponse<IQueryable<ResponseEntityDto>>>> Get(ODataQueryOptions<ResponseEntityDto> options)
+        public virtual async Task<ActionResult<ApiResponse<IQueryable<ResponseEntityDto>>>> Get(ODataQueryOptions<ResponseEntityDto> options)
         {
             if (_readService == null)
             {
